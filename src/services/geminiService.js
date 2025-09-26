@@ -1,14 +1,17 @@
 import axios from "axios";
 
-const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models";
-const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+// Vertex AI Gemini API 사용
+const VERTEX_AI_URL = "https://us-central1-aiplatform.googleapis.com/v1";
+const PROJECT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_ID;
+const LOCATION = "us-central1";
+const API_KEY = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_API_KEY;
 
-// Gemini API 클라이언트
+// Vertex AI Gemini API 클라이언트
 const geminiClient = axios.create({
-  baseURL: GEMINI_API_URL,
+  baseURL: VERTEX_AI_URL,
   headers: {
     "Content-Type": "application/json",
+    Authorization: `Bearer ${API_KEY}`,
   },
 });
 
@@ -59,7 +62,11 @@ export const generateResponse = async (
     const recentHistory = conversationHistory.slice(-5);
     recentHistory.forEach((msg) => {
       // STT 결과 텍스트가 아닌 경우만 포함
-      if (msg.text && typeof msg.text === 'string' && !msg.text.includes('안녕하세요.')) {
+      if (
+        msg.text &&
+        typeof msg.text === "string" &&
+        !msg.text.includes("안녕하세요.")
+      ) {
         fullPrompt += `${msg.isUser ? "사용자" : "AI"}: ${msg.text}\n`;
       }
     });
@@ -103,7 +110,7 @@ export const generateResponse = async (
     };
 
     const response = await geminiClient.post(
-      `gemini-2.5-flash:generateContent?key=${API_KEY}`,
+      `projects/${PROJECT_ID}/locations/${LOCATION}/publishers/google/models/gemini-1.5-flash:generateContent`,
       requestBody
     );
 

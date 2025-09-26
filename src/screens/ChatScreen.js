@@ -13,7 +13,13 @@ import { conversationService } from "../services/supabaseClient";
 
 const ChatScreen = ({ route }) => {
   const { persona } = route.params;
-  const { isRecording, startRecording, stopRecording, speak } = useVoice();
+  const {
+    isRecording,
+    startRecording,
+    stopRecording,
+    processRecording,
+    speak,
+  } = useVoice();
 
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -70,8 +76,8 @@ const ChatScreen = ({ route }) => {
     setIsLoading(true);
 
     try {
-      // STT API 호출 (오디오 파일만)
-      const userMessage = await aiService.processVoiceMessage(audioUri);
+      // STT API 호출 (오디오 파일 URI를 직접 전달)
+      const userMessage = await processRecording(audioUri);
 
       // 사용자 메시지 추가
       const newUserMessage = {
@@ -87,7 +93,7 @@ const ChatScreen = ({ route }) => {
       const aiResponse = await aiService.generateResponse(
         userMessage, // STT 결과 텍스트
         persona,
-        [] // 빈 배열로 전달하거나 기존 대화 히스토리만 전달
+        messages // 기존 대화 히스토리 전달
       );
 
       // AI 응답 추가

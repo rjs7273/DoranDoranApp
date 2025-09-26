@@ -22,7 +22,9 @@ export const transcribeAudio = async (audioUri) => {
     console.log(" Base64 인코딩 완료, 길이:", audioContent.length);
 
     // API 키 확인
-    const apiKey = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_API_KEY;
+    const apiKey =
+      process.env.EXPO_PUBLIC_GOOGLE_CLOUD_API_KEY ||
+      "AIzaSyBfllD3ruWFRETcbjpDQiV3qWMv1FXWD38";
     if (!apiKey || apiKey === "undefined") {
       throw new Error("Google Cloud API 키가 설정되지 않았습니다.");
     }
