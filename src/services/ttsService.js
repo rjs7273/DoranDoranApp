@@ -56,7 +56,7 @@ export const convertTextToSpeech = async (text, options = {}) => {
     }
 
     const result = await response.json();
-    console.log("📋 TTS API 응답:", JSON.stringify(result, null, 2));
+    // console.log("📋 TTS API 응답:", JSON.stringify(result, null, 2));
 
     if (result.audioContent) {
       // Base64 오디오 데이터를 파일로 저장

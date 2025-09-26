@@ -1,17 +1,15 @@
 import axios from "axios";
 
-// Vertex AI Gemini API 사용
-const VERTEX_AI_URL = "https://us-central1-aiplatform.googleapis.com/v1";
-const PROJECT_ID = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_PROJECT_ID;
-const LOCATION = "us-central1";
-const API_KEY = process.env.EXPO_PUBLIC_GOOGLE_CLOUD_API_KEY;
+// Google AI Studio Gemini API 사용
+const GEMINI_API_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models";
+const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
-// Vertex AI Gemini API 클라이언트
+// Gemini API 클라이언트
 const geminiClient = axios.create({
-  baseURL: VERTEX_AI_URL,
+  baseURL: GEMINI_API_URL,
   headers: {
     "Content-Type": "application/json",
-    Authorization: `Bearer ${API_KEY}`,
   },
 });
 
@@ -49,7 +47,7 @@ export const generateResponse = async (
   conversationHistory = []
 ) => {
   try {
-    if (!API_KEY) {
+    if (!API_KEY || API_KEY === "your_gemini_api_key_here") {
       throw new Error("Gemini API 키가 설정되지 않았습니다.");
     }
 
@@ -110,7 +108,7 @@ export const generateResponse = async (
     };
 
     const response = await geminiClient.post(
-      `projects/${PROJECT_ID}/locations/${LOCATION}/publishers/google/models/gemini-1.5-flash:generateContent`,
+      `gemini-2.5-flash:generateContent?key=${API_KEY}`,
       requestBody
     );
 
@@ -125,7 +123,11 @@ export const generateResponse = async (
       throw new Error("Gemini API 응답 형식이 올바르지 않습니다.");
     }
   } catch (error) {
-    console.error("Gemini API 오류:", error);
+    console.error(
+      "Gemini API 오류:",
+      error,
+      process.env.EXPO_PUBLIC_GEMINI_API_KEY
+    );
 
     // 오류 발생 시 기본 응답
     const fallbackResponses = {
